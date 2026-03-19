@@ -471,10 +471,11 @@ async function playTrack(track){ addToRecent(track); sendNowPlayingNotif(track);
 
 function playYT(videoId){
   stopAudio();
-  if(ytPlayer?.loadVideoById){ytPlayer.loadVideoById(videoId);return;}
-  document.getElementById('yt-wrap').innerHTML=`<iframe id="yt-player" width="1" height="1" frameborder="0" allow="autoplay"></iframe>`;
-  ytPlayer=new YT.Player('yt-player',{
-    videoId,playerVars:{autoplay:1,controls:0,playsinline:1},
+  if(ytPlayer?.loadVideoById){ytPlayer.loadVideoById(videoId);startTicker();return;}
+  const go = () => {
+    document.getElementById('yt-wrap').innerHTML=`<iframe id="yt-player" width="1" height="1" frameborder="0" allow="autoplay"></iframe>`;
+    ytPlayer=new YT.Player('yt-player',{
+      videoId,playerVars:{autoplay:1,controls:0,playsinline:1},
     events:{
       onReady:e=>{e.target.setVolume(parseInt(document.getElementById('volSlider').value));e.target.playVideo();startTicker();},
       onStateChange:e=>{
@@ -484,6 +485,9 @@ function playYT(videoId){
       }
     }
   });
+  };
+  if(window.YT && window.YT.Player){ go(); }
+  else { window.onYouTubeIframeAPIReady = () => { ytReady=true; go(); }; }
 }
 
 let audioEl=null;
